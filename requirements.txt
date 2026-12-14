@@ -1,11 +1,8 @@
-# 数值计算
-numpy
-
-# 计算机视觉 & OpenCV
-opencv-python
-
-# 可视化
-matplotlib
-
-# YOLO 检测（ultralytics YOLOv8 / YOLOv11）
-ultralytics
+# Tested with Python 3.11 and Tk 8.6
+numpy==2.2.6
+opencv-python==4.12.0.88
+matplotlib==3.10.7
+Pillow==12.0.0
+ultralytics==8.3.232
+torch==2.9.1
+torchvision==0.24.1
