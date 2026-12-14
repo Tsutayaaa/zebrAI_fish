@@ -8,12 +8,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 from .behavior import Sample
+from .config import default_output
 
 
 def reserve(paths, start):
     if start < 1:
         raise ValueError("Invalid sequence number / 编号应 ≥ 1")
-    base = Path(paths["output_base_path"] or "results").expanduser()
+    base = Path(paths["output_base_path"] or default_output()).expanduser()
     base.mkdir(parents=True, exist_ok=True)
     number = start
     while True:

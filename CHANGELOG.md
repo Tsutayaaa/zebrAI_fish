@@ -1,5 +1,12 @@
 # 版本变更
 
+## v2.1.0 · 2026-12-15
+
+- 删除 `main_tracker.py`、`zebrAI_fish_1.1.0.py` 和 `zebrAI_fish_2.0.py` 三个兼容入口。桌面版、命令行和 PyInstaller 共用 `zebrai/__main__.py`。
+- 支持 macOS Apple Silicon 应用和 Windows x64 便携包。打包时校验并内置 v1.3 权重，桌面版默认将输出写入用户主目录。
+- 新增成品自测、ZIP 校验文件和 GitHub Actions 构建流程。打包与安装见 [PACKAGING.md](PACKAGING.md)。
+- 沿用 2.0 的行为统计与默认实验参数。
+
 ## v2.0.0 · 2026-12-15
 
 本版本是 2.x 系列的首次发布。保留 v1.3 模型和 1.1.0 的行为分析参数，重构单鱼追踪与实验数据处理流程。
