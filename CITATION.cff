@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use zebrAI_fish in your research, please cite the software version you analyzed with."
+type: software
+title: zebrAI_fish
+authors:
+  - family-names: He
+    given-names: Shulei
+    website: https://github.com/Tsutayaaa
+version: 2.1.0
+date-released: "2026-12-15"
+repository-code: https://github.com/Tsutayaaa/zebrAI_fish
+url: https://github.com/Tsutayaaa/zebrAI_fish/releases/tag/v2.1.0
+license: AGPL-3.0-only
+abstract: >-
+  Desktop and command-line software for tracking a single zebrafish in
+  videos or live camera feeds. Measures swimming distance, speed,
+  upper-zone occupancy and freezing in rectangular or trapezoidal tanks.
+keywords:
+  - zebrafish
+  - animal tracking
+  - novel tank test
+  - behavioral analysis
+  - YOLO

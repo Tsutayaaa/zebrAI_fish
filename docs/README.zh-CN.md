@@ -3,6 +3,8 @@
 [![Download for macOS · Apple Silicon](https://img.shields.io/badge/Download_for_macOS-Apple_Silicon-007AFF?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-macOS-arm64.zip)
 [![Download for Windows · x64](https://img.shields.io/badge/Download_for_Windows-x64-0078D4?style=for-the-badge)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-Windows-x64.zip)
 
+[![License AGPL v3](https://img.shields.io/badge/License-AGPL--3.0-2E7D32)](../LICENSE)
+[![Citation](https://img.shields.io/badge/Citation-CFF-6F42C1)](../CITATION.cff)
 [![Release](https://img.shields.io/github/v/release/Tsutayaaa/zebrAI_fish?sort=semver)](https://github.com/Tsutayaaa/zebrAI_fish/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Tsutayaaa/zebrAI_fish/total?label=Downloads)](https://github.com/Tsutayaaa/zebrAI_fish/releases)
 ![README views](https://komarev.com/ghpvc/?username=Tsutayaaa-zebrai-fish&label=README%20views&color=blue)
@@ -109,7 +111,7 @@ Mac 版适用于 Apple Silicon 机型。Windows 版使用 CPU，无需安装 CUD
 - **轨迹中断**。`missing`、`outside`、`dropped` 和 `jump` 都会中断轨迹并重置行为统计窗口。路程不会跨缺失段累加。瞬时速度超过 1,000 mm/s 时标记为 `jump`，这项软件质控规则尚未经过生物学验证。
 - **计时**。离线文件使用视频时间戳，缺失或不递增时按原帧率推进一帧。摄像头使用单调时钟。导出的 MP4 采用固定帧率，遇到变帧率视频或采集间隔波动时，以 CSV 时间戳为准。
 
-2.0 起调整了标定、计时、缺失处理和冻结确认逻辑。跨版本合并结果前，建议按同一套设置重新分析原视频。详见[验证记录](../VALIDATION.md)。
+2.0 起调整了标定、计时、缺失处理和冻结确认逻辑。跨版本合并结果前，建议按同一套设置重新分析原视频。详见[验证记录](VALIDATION.zh-CN.md)。
 
 </details>
 
@@ -122,6 +124,14 @@ Mac 版适用于 Apple Silicon 机型。Windows 版使用 CPU，无需安装 CUD
 | Windows 启动时提示缺少依赖 | 重新完整解压 ZIP，确保 `_internal` 和程序在同一目录。 |
 | 热图出现异常亮点 | 回看标注视频，查看是否有反光干扰，并核对 `tracks.csv` 中的 `candidates`、`confidence` 和 `status`。 |
 | 速度明显异常 | 核对实际尺寸、角点、斜边方向和时间戳，检查 `raw_speed_mm_s` 中的跳变。 |
+
+## 引用与许可
+
+如果研究中使用了 zebrAI_fish，请引用实际使用的软件版本。可在 GitHub 仓库首页选择 **Cite this repository**，或下载 [CITATION.cff](../CITATION.cff)。
+
+> He, S. (2026). *zebrAI_fish* (Version 2.1.0) [Computer software]. GitHub. [v2.1.0](https://github.com/Tsutayaaa/zebrAI_fish/releases/tag/v2.1.0)
+
+本项目软件采用 [GNU Affero 通用公共许可证第 3 版](../LICENSE)（`AGPL-3.0-only`）。模型来源、训练信息和已知限制见[模型卡](../MODEL_CARD.md#中文说明)。依赖项的授权见[第三方声明](../THIRD_PARTY_NOTICES.md#中文说明)。实验录像及单独发布的数据集不在软件许可范围内。
 
 ## 开发者指南
 
@@ -178,4 +188,4 @@ python -m scripts.check_results results/Control_001
 
 </details>
 
-[打包与分发](../PACKAGING.md) · [版本变更](../CHANGELOG.md) · [验证记录](../VALIDATION.md) · [反馈问题](https://github.com/Tsutayaaa/zebrAI_fish/issues)
+[打包与分发](PACKAGING.zh-CN.md) · [版本变更](CHANGELOG.zh-CN.md) · [验证记录](VALIDATION.zh-CN.md) · [反馈问题](https://github.com/Tsutayaaa/zebrAI_fish/issues)
