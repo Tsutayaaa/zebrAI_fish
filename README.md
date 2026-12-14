@@ -3,6 +3,8 @@
 [![Download for macOS · Apple Silicon](https://img.shields.io/badge/Download_for_macOS-Apple_Silicon-007AFF?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-macOS-arm64.zip)
 [![Download for Windows · x64](https://img.shields.io/badge/Download_for_Windows-x64-0078D4?style=for-the-badge)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-Windows-x64.zip)
 
+[![License AGPL v3](https://img.shields.io/badge/License-AGPL--3.0-2E7D32)](LICENSE)
+[![Citation](https://img.shields.io/badge/Citation-CFF-6F42C1)](CITATION.cff)
 [![Release](https://img.shields.io/github/v/release/Tsutayaaa/zebrAI_fish?sort=semver)](https://github.com/Tsutayaaa/zebrAI_fish/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Tsutayaaa/zebrAI_fish/total?label=Downloads)](https://github.com/Tsutayaaa/zebrAI_fish/releases)
 ![README views](https://komarev.com/ghpvc/?username=Tsutayaaa-zebrai-fish&label=README%20views&color=blue)
@@ -122,6 +124,14 @@ Version 2 changed calibration, timing, gap handling and Freeze confirmation. Rea
 | Windows cannot find a dependency | Extract the whole ZIP again and keep the executable with `_internal`. |
 | The heatmap has unexpected bright spots | Check the annotated video for reflections and inspect `candidates`, `confidence` and `status` in `tracks.csv`. |
 | Speed looks implausible | Verify the measured dimensions, corners, slanted wall and timestamps. Check `raw_speed_mm_s` for jumps. |
+
+## Citation and license
+
+If you use zebrAI_fish in your research, please cite the version you used. Select **Cite this repository** on GitHub or download [CITATION.cff](CITATION.cff).
+
+> He, S. (2026). *zebrAI_fish* (Version 2.1.0) [Computer software]. GitHub. [v2.1.0](https://github.com/Tsutayaaa/zebrAI_fish/releases/tag/v2.1.0)
+
+The project software is licensed under the [GNU Affero General Public License, version 3](LICENSE) (`AGPL-3.0-only`). See the [model card](MODEL_CARD.md) for provenance and limitations and [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses. The software license excludes experimental recordings and separately distributed datasets.
 
 ## For developers
 

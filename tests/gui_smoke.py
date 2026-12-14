@@ -29,6 +29,7 @@ def smoke():
         try:
             root.update()
             print("window", root.winfo_width(), root.winfo_height())
+            assert ui.lang.get() == "English"
             ui.lang.set("Chinese")
             ui.build()
             ui.vars["use_camera"].set(True)
@@ -58,6 +59,7 @@ def smoke():
             until(lambda: not ui.running)
             assert (Path(output) / "Control_001" / "tracks.csv").is_file(), ui.logs
             assert int(ui.value("number")) == 2
+            assert "加载模型" in ui.logs and "正在保存结果" in ui.logs
             ui.lang.set("English")
             ui.build()
             ui.vars["tank_shape"].set("rectangle")
@@ -75,6 +77,7 @@ def smoke():
             ui.halt()
             until(lambda: not ui.running)
             assert int(ui.value("number")) == 3
+            assert "Loading YOLO" in ui.logs and "Saving results" in ui.logs
             assert (Path(output) / "Control_002" / "tracks.csv").is_file()
             print(ui.logs)
         finally:

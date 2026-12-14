@@ -2,6 +2,7 @@
 
 from hashlib import file_digest
 from pathlib import Path
+import os
 import sys
 from PyInstaller.utils.hooks import copy_metadata
 
@@ -17,7 +18,13 @@ with model.open("rb") as f:
         raise SystemExit("Incorrect model or LFS pointer. Run git lfs pull first.")
 
 data = [(str(model), ".")]
-for dist in ("ultralytics", "torch", "torchvision", "numpy", "opencv-python"):
+for document in ("LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff", "MODEL_CARD.md"):
+    data.append((str(root / document), "notices"))
+for license_file in (Path(sys.base_prefix) / "LICENSE.txt", Path(os.__file__).parent / "LICENSE.txt"):
+    if license_file.is_file():
+        data.append((str(license_file), "notices/python"))
+        break
+for dist in ("ultralytics", "torch", "torchvision", "numpy", "opencv-python", "matplotlib", "pillow"):
     data.extend(copy_metadata(dist))
 
 a = Analysis(
@@ -79,6 +86,8 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleShortVersionString": __version__,
             "NSHighResolutionCapable": True,
-            "NSCameraUsageDescription": "使用摄像头采集斑马鱼视频并追踪运动。 Record and track zebrafish.",
+            "NSCameraUsageDescription": (
+                "Record video to track zebrafish movement. 使用摄像头采集斑马鱼视频并追踪运动。"
+            ),
         },
     )

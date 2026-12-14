@@ -1,25 +1,33 @@
-# 版本变更
+# Changelog
+
+[中文说明](docs/CHANGELOG.zh-CN.md) · [User guide](README.md) · [Releases](https://github.com/Tsutayaaa/zebrAI_fish/releases)
+
+## Unreleased
+
+- Adopt GNU AGPL v3 and add third-party notices, software citation metadata and a model card.
+- Make English the primary documentation language and retain Chinese guides. Display progress and common errors in the selected desktop language. The command line defaults to English.
+- Include project notices in future desktop builds and put English first in the macOS camera prompt. The published v2.1.0 archives remain unchanged.
 
 ## v2.1.0 · 2026-12-15
 
-- 删除 `main_tracker.py`、`zebrAI_fish_1.1.0.py` 和 `zebrAI_fish_2.0.py` 三个兼容入口。桌面版、命令行和 PyInstaller 共用 `zebrai/__main__.py`。
-- 支持 macOS Apple Silicon 应用和 Windows x64 便携包。打包时校验并内置 v1.3 权重，桌面版默认将输出写入用户主目录。
-- 新增成品自测、ZIP 校验文件和 GitHub Actions 构建流程。打包与安装见 [PACKAGING.md](PACKAGING.md)。
-- 沿用 2.0 的行为统计与默认实验参数。
+- Ship a macOS application for Apple Silicon and a portable Windows x64 build. Packaging verifies the v1.3 weights and bundles them with the app. Desktop results default to the user's home directory.
+- Add packaged app self-tests, ZIP checksums and a GitHub Actions workflow. See [Packaging](PACKAGING.md).
+- Retire `main_tracker.py`, `zebrAI_fish_1.1.0.py` and `zebrAI_fish_2.0.py`. The desktop, CLI and PyInstaller now share `zebrai/__main__.py`.
+- Keep the behavior calculations and default experiment settings from v2.0.0.
 
 ## v2.0.0 · 2026-12-15
 
-本版本是 2.x 系列的首次发布。保留 v1.3 模型和 1.1.0 的行为分析参数，重构单鱼追踪与实验数据处理流程。
+The first 2.x release reorganized single-fish tracking and data processing while retaining the v1.3 detector and v1.1.0 behavior parameters.
 
-### 主要变化
+### Changes
 
-- 桌面端与命令行共用分析流程，标定、视频采集、检测、行为统计和导出可独立测试。
-- 修正毫米换算、离线视频时间戳、跳帧计时和视频结束时的 Freeze 统计。目标丢失、缸外检测和异常跳变会中断轨迹。
-- 摄像头采集与推理分开运行，原始画面和标注视频边录边写。重复的实验编号自动顺延。
-- 保留原有 NPY、图表与视频输出，新增逐帧轨迹、运行参数、标定信息和汇总 JSON。
+- Desktop and CLI runs share the same analysis pipeline. Calibration, capture, detection, behavior analysis and export can be tested separately.
+- Corrected the conversion to millimeters, video timestamps, timing with frame strides and Freeze confirmation at the end of a recording. Missing positions, out-of-tank detections and large jumps break the track.
+- Separated camera capture from inference. Raw and annotated videos stream to disk. A run uses the next available number if its destination exists.
+- Retained NumPy, figure and video outputs. Added frame-level tracks, run settings, calibration records and a JSON summary.
 
-### 从 1.1.0 迁移
+### Migrating from v1.1.0
 
-- 使用 Python 3.11，通过 `python -m zebrai` 启动。旧启动脚本仍可用。调用旧版内部类的代码需迁移到 `zebrai.session.run`。
-- 计量与事件判定修正会影响结果。跨版本比较建议使用相同原始视频和标定参数重新分析。
-- [验证记录](VALIDATION.md) 说明了测试覆盖范围及尚未验证的场景。
+- Use Python 3.11 and launch with `python -m zebrai`. The legacy launchers remained available in v2.0.0 only during the transition to v2.1.0. Migrate calls to legacy internal classes to `zebrai.session.run`.
+- Corrections to measurements and event boundaries can affect results. Reanalyze the same recordings with matching calibration before comparing versions.
+- See [Validation](VALIDATION.md) for coverage and remaining limitations.

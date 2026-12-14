@@ -1,53 +1,55 @@
-# 验证记录
+# Validation records
 
-## 2.1.0 桌面包 · 2026-12-15
+[中文说明](docs/VALIDATION.zh-CN.md) · [Model card](MODEL_CARD.md) · [Build and verification](PACKAGING.md)
 
-构建代码提交 `963935c`。两端均使用 PyInstaller 6.19.0 和 hooks 2026.11。各自通过 19 项自动化测试，并从项目外的临时目录启动成品程序，使用内置 v1.3 模型处理 3 帧合成视频。自测包括 Tk 组件、实际 YOLO 推理、MP4 回读、图表与数据导出。
+## v2.1.0 desktop packages · 2026-12-15
 
-| 平台 | 运行环境 | 验证范围 |
+The builds used commit `963935c`, PyInstaller 6.19.0 and community hooks 2026.11. Each platform passed 19 automated tests. The packaged app then launched from a temporary directory outside the project and processed a three-frame synthetic video using the bundled v1.3 weights. The test exercised Tk widgets, real YOLO inference, MP4 decoding, plots and data export.
+
+| Platform | Environment | Coverage |
 | --- | --- | --- |
-| macOS arm64 | Python 3.11.11，Tk 8.6.14 | 本机生成并解压 ZIP，复核签名，运行真实样片 |
-| Windows x64 | Python 3.11.9，Tk 8.6.12 | [GitHub Actions 构建和成品测试](https://github.com/Tsutayaaa/zebrAI_fish/actions/runs/49332425432)，CPU 版 PyTorch |
+| macOS arm64 | Python 3.11.11, Tk 8.6.14 | Built and extracted the ZIP locally, verified the signature and analyzed a real recording |
+| Windows x64 | Python 3.11.9, Tk 8.6.12 | [GitHub Actions build and packaged app test](https://github.com/Tsutayaaa/zebrAI_fish/actions/runs/49332425432) with CPU PyTorch |
 
-Mac 复测使用含中文和空格的临时路径，在没有激活 Conda 的环境下分析 NTT 01 前 10 秒。151 帧的 tracks.csv 各字段与下方 2.0 基线一致。Windows 上未使用私人样片。两端都未接入实体相机做长时录制测试。
+On macOS, the extracted app processed the first ten seconds of NTT 01 from a temporary path containing spaces and Chinese characters, without an active Conda environment. All fields in `tracks.csv` matched the v2.0 baseline across 151 frames. The Windows test used no private footage. Neither platform was tested with a physical camera over a long recording session.
 
-本次生成的分发 ZIP 的 SHA-256 如下。不同时间重新构建得到的 ZIP 哈希可能不同。
+SHA-256 digests for the published archives follow. Rebuilds can produce different ZIP digests.
 
 ```text
 e5dbd25d9c653f567a8d061c7722e4e9147f03fc2c6a6673b242399eef71f528  zebrAI_fish-2.1.0-macOS-arm64.zip
 bd108103cde71b298bed704d9836288ee1ea56cbc8aca5c8aed0d014f64ce3d0  zebrAI_fish-2.1.0-Windows-x64.zip
 ```
 
-## 2.0 本地基线
+## v2.0 local baseline
 
-2026-12-14 至 15，macOS，Python 3.11，Ultralytics 8.3.232。v1.3 权重 SHA-256 为 `9e8fc40be97addb969910264e4ef4859c745033396afd499d696822955b4eeaa`，单一类别 zebra_fish。原始素材未改写。
+Tests ran on 2026-12-14 and 2026-12-15 on macOS with Python 3.11 and Ultralytics 8.3.232. The single-class detector used `zebra_fish` and the v1.3 weights with SHA-256 `9e8fc40be97addb969910264e4ef4859c745033396afd499d696822955b4eeaa`. Source media were preserved.
 
-### 视频回归
+### Video regression
 
-以下均以采样间隔 1 运行完整视频。角点、分界线为根据样片画面估算的测试值，鱼缸毫米尺寸使用旧默认值。统计表示本次运行输出，未经人工逐帧行为标注。
+All recordings ran to completion at stride 1. Corners and division lines were estimated from the footage. The tests used the legacy tank dimensions. The table reports software outputs without frame-by-frame manual behavior labels.
 
-| 本地结果目录 | 有效检测 / 采样帧 | 缺失帧 | 末次采样 s | Freeze 次数 / 秒 | Top 次数 / 秒 |
+| Local output folder | Valid / sampled frames | Missing | Last sample (s) | Freeze count / seconds | Top count / seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `results/NTT01_001` | 4489 / 4501 | 12 | 299.90 | 0 / 0 | 13 / 46.63 |
 | `results/NTT02_001` | 2029 / 2030 | 1 | 135.27 | 0 / 0 | 3 / 8.67 |
 | `results/FreezeDemo_001` | 2990 / 2990 | 0 | 99.63 | 7 / 69.23 | 0 / 0 |
 | `results/FreezeTest_001` | 2997 / 2999 | 2 | 299.80 | 8 / 73.60 | 0 / 0 |
 
-- NTT 01、02 均为 1024 × 576，左斜边。标定点 (139,117)、(842,117)、(827,420)、(237,414)，分界比例 0.46。将 02 时间减去约 0.066 秒后，与 01 前段对应轨迹的中心距离中位数约 0.92 矫正像素，两者高度重叠。不可视作独立实验重复。
-- FreezeDemo 为 1920 × 1080，30 FPS。标定点 (418,132)、(1312,125)、(1302,1001)、(449,1000)。FreezeTest 为 1280 × 720，10 FPS，标定点 (278,88)、(875,81)、(869,668)、(299,666)。两者均使用矩形和 0.51 分界比例，未核实是否来自同一实验。
-- 校验四组 CSV 的时间单调性、帧号、毫米换算、路程、速度、Top 与 Freeze 区间，并比对 JSON。四组 NPY 汇总与 JSON 一致，频次矩阵总和与有效点数相等，16 张 PNG 可读取。NTT 01 标注 MP4 回读 4501 帧。
-- 有效检测率不能替代准确率、召回率或 Freeze 识别准确率。应在使用正式实验数据前核实真实缸尺寸、分界依据、帧率与标注标准。
+- **NTT 01 and 02** used 1024 × 576 video, a left slope, corners (139,117), (842,117), (827,420), (237,414) and division 0.46. After subtracting about 0.066 seconds from the NTT 02 timestamps, the median distance between corresponding centers and the first part of NTT 01 was about 0.92 rectified pixels. The two recordings overlap substantially and should not count as independent replicates.
+- **FreezeDemo** used 1920 × 1080 at 30 FPS with corners (418,132), (1312,125), (1302,1001), (449,1000). **FreezeTest** used 1280 × 720 at 10 FPS with corners (278,88), (875,81), (869,668), (299,666). Both used a rectangle and division 0.51. Whether they came from the same experiment is unknown.
+- The four CSV files passed checks for increasing timestamps, frame IDs, millimeter conversion, distance, speed and event intervals against JSON. NumPy summaries agreed with JSON. Heatmap totals matched valid positions. All 16 PNGs opened successfully. Decoding the annotated NTT 01 MP4 returned 4,501 frames.
+- **Coverage alone cannot establish precision, recall or Freeze accuracy.** Verify tank dimensions, the zone definition, timing and annotation criteria before analyzing experimental data.
 
-### 素材清单
+### Local media inventory
 
-`results/demo_inventory.csv` 按原文件名索引，无需移动素材。_DemoTest 中的 4 个 AVI 可解码，其中 NTT 03 和 NTT Heatmap 已有追踪框或轨迹，仅作历史输出参考。目录根部两张 PNG 为历史结果。
+`results/demo_inventory.csv` indexes the original filenames. Four AVI files in `_DemoTest` were readable. NTT 03 and NTT Heatmap already contained boxes or trajectories and served only as historical outputs. The two PNGs at the top level were also historical outputs.
 
-15 份 MP4 原件为 Git LFS 指针。FreezeDemo、FreezeTest 已按原哈希从项目仓库恢复到 `results/restored`，选择原指针时程序也会校验并读取对应副本。余下 13 份未下载，含旧实验分组，未计入验证。恢复的本地副本与结果不会随 Git 提交。
+Fifteen MP4 files were Git LFS pointers. FreezeDemo and FreezeTest were restored from the project repository to `results/restored` and verified against their original hashes. The app can verify and use these copies when the pointer is selected. The remaining 13 files included older experimental groups and were excluded. Local restored files and results are ignored by Git.
 
-images 下 18 张图片均已在原图上运行 YOLO。按画面初筛为 15 张缸内图、1 张鱼类图片搜索截图与 2 张疑似负样本。多鱼图和截图仅检查检测输出。街景图未检出，骑车图 检出 1 个框，置信度约 0.772，保留为假阳性回归样本。未据此更改模型或阈值。
+YOLO processed all 18 original images. Visual screening identified 15 tank images, one screenshot of fish image search results and two likely negatives. Multi-fish images and the screenshot were used only to inspect detector output. A street scene produced no detection. A cycling image produced one box at about 0.772 confidence and remains a false-positive regression case. No model or threshold was adjusted based on this finding.
 
-### 覆盖范围
+### Scope
 
-- 17 项自动化测试通过。用模拟采集源验证原画面录制不受分析跳帧影响，未接实体相机做长时录制测试。
-- 本机真实 Tk 窗口完成双语切换、标定取消、重复启动保护、梯形与矩形标定、预览、主动停止、结果落盘和编号递增测试。
-- 对照原提交的 CONFIG，features、preview_settings、tank、image_processing、freeze_detection 和 recording 六组默认值一致。去掉了旧 Windows 视频绝对路径。模型未重新训练，未验证服务器上的打包版本或训练流程。
+- All 17 tests at the time passed. A simulated source verified that inference stride did not affect raw video recording. No extended physical camera test was performed.
+- The Tk smoke test exercised language switching, calibration cancellation, repeated start protection, both tank shapes, preview, early stop, saving and number increments.
+- Defaults matched the original `CONFIG` for `features`, `preview_settings`, `tank`, `image_processing`, `freeze_detection` and `recording`. Legacy absolute Windows video paths were removed. The model was not retrained. The server-side package and training pipeline were outside this validation.
