@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Add bilingual GitHub forms for bug reports and lab test results, with privacy and reporting guidance.
 - Adopt GNU AGPL v3 and add third-party notices, software citation metadata and a model card.
 - Make English the primary documentation language and retain Chinese guides. Display progress and common errors in the selected desktop language. The command line defaults to English.
 - Include project notices in future desktop builds and put English first in the macOS camera prompt. The published v2.1.0 archives remain unchanged.

@@ -13,6 +13,8 @@
 
 [English](../README.md) · **中文说明** · [下载安装](#下载安装) · [使用步骤](#使用步骤) · [结果解读](#结果解读) · [开发者指南](#开发者指南)
 
+**[上报故障](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml)** · **[提交实验室测试结果](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml)** · [填写教程](#测试反馈与故障上报)
+
 **用录像或实时摄像头追踪单条斑马鱼，测量游泳路程、速度、上层停留时间和冻结行为。**
 
 zebrAI_fish 在 Mac 或 Windows 电脑上本地运行。标记鱼缸四角、划定上层区域后，就能查看轨迹、热图、速度曲线和行为时间轴。每次分析都会保存标定信息和逐帧数据，方便从汇总指标回到视频里核对细节。
@@ -115,6 +117,25 @@ Mac 版适用于 Apple Silicon 机型。Windows 版使用 CPU，无需安装 CUD
 
 </details>
 
+## 测试反馈与故障上报
+
+v2.1.0 的真实实验室测试仍有限，尤其缺少实体摄像头长时间录制的反馈。**测试顺利完成也欢迎提交。** 反馈完全自愿，GitHub Issue 和附件均公开可见。
+
+1. 登录 GitHub，先[搜索已有故障](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Abug)。遇到同一问题可直接留言补充，否则选择下方表单。中英文均可填写。
+2. 在标题前缀后简述问题或测试场景。填写软件版本（见窗口标题或 ZIP 文件名）、操作系统版本，以及使用桌面包还是源码。
+3. 检查文字与附件，勾选公开分享确认，点击 **Create** 提交。可在软件的“日志”页查看报错，在“输出路径”下找到结果文件夹。
+
+| 入口 | 填写标准 |
+| --- | --- |
+| [上报故障](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml) | 每条只报一个问题。写清复现步骤、设置、发生频率、预期和实际结果。尽量附上报错原文，或异常出现的时间点与帧号。启动失败时无需提供结果文件。 |
+| [提交实验室测试结果](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml) | 每种配置提交一份。写明缸型和尺寸、输入来源、分辨率、帧率、时长、采样间隔、结果及人工复核范围。例如“3 次 10 分钟录像均完成分析。人工核对了 00:20–00:40，发现 00:32 反光处短暂丢失目标。” |
+
+**仅文字即可。** 实验室允许公开时，可从 `summary.json` 摘录 `samples`、`observed_s` 和 `status_counts`。追踪异常可从 `tracks.csv` 摘录前后几帧的 `frame_id`、`timestamp_s`、`status`。摄像头测试可查看 `capture.csv` 里是否有 `dropped` 帧。统计值只能说明检测覆盖情况，请另行注明是否对照录像复核。
+
+**提交前请脱敏。** 删除姓名、样本编号、本机路径及未公开结果，检查截图上的叠加信息和文件名。不确定时请省略附件。请勿上传实验原视频、完整日志、`run.json` 或整个结果目录。
+
+[查看故障列表](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Abug) · [查看实验室测试记录](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Alab-test)
+
 ## 常见问题
 
 | 现象 | 优先检查 |
@@ -188,4 +209,4 @@ python -m scripts.check_results results/Control_001
 
 </details>
 
-[打包与分发](PACKAGING.zh-CN.md) · [版本变更](CHANGELOG.zh-CN.md) · [验证记录](VALIDATION.zh-CN.md) · [反馈问题](https://github.com/Tsutayaaa/zebrAI_fish/issues)
+[打包与分发](PACKAGING.zh-CN.md) · [版本变更](CHANGELOG.zh-CN.md) · [验证记录](VALIDATION.zh-CN.md) · [反馈问题](https://github.com/Tsutayaaa/zebrAI_fish/issues/new/choose)
