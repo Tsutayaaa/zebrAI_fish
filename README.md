@@ -1,44 +1,156 @@
-# zebrAI_fish 2.1.0
+# zebrAI_fish
 
-[打包与分发](PACKAGING.md) · [版本变更](CHANGELOG.md) · [本地验证记录](VALIDATION.md)
+[![Download for macOS · Apple Silicon](https://img.shields.io/badge/Download_for_macOS-Apple_Silicon-007AFF?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-macOS-arm64.zip)
+[![Download for Windows · x64](https://img.shields.io/badge/Download_for_Windows-x64-0078D4?style=for-the-badge)](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-Windows-x64.zip)
 
-单鱼视频与摄像头追踪，支持矩形鱼缸、左右梯形 NTT 鱼缸、上下区停留、Freeze、游泳速度、累计路程、热图、轨迹、时间轴及录像。沿用 v1.3 检测权重与 1.1.0 的行为参数。
+[![Release](https://img.shields.io/github/v/release/Tsutayaaa/zebrAI_fish?sort=semver)](https://github.com/Tsutayaaa/zebrAI_fish/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Tsutayaaa/zebrAI_fish/total?label=Downloads)](https://github.com/Tsutayaaa/zebrAI_fish/releases)
+![README views](https://komarev.com/ghpvc/?username=Tsutayaaa-zebrai-fish&label=README%20views&color=blue)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![YOLO weights](https://img.shields.io/badge/YOLO_weights-v1.3-00A896)
 
-## 使用桌面版
+**English** · [中文说明](docs/README.zh-CN.md) · [Install](#download-and-install) · [How to use](#how-to-use) · [Results](#reading-your-results) · [For developers](#for-developers)
 
-下载对应平台的 ZIP 并完整解压。程序包含 Python 运行时及 v1.3 模型，首次启动可能需要一些时间。
+**Track a single zebrafish from a video or live camera and measure where it swims, how fast it moves and when it freezes.**
 
-- macOS Apple Silicon 打开 `zebrAI_fish.app`。首次使用摄像头时允许访问。
-- Windows x64 打开 `zebrAI_fish` 文件夹中的 `zebrAI_fish.exe`，保留旁边的 `_internal` 目录。
-- 桌面版默认输出目录为用户主目录下的 `zebrAI_fish/results`。可在主界面修改。
+zebrAI_fish runs locally on your Mac or Windows PC. Mark the tank corners, set the upper zone and review the track alongside a heatmap, speed plot and behavior timeline. Each run saves the calibration and frame-level measurements so you can trace a summary value back to the video.
 
-## 从源码启动
+**Download → Unzip → Open** · Both v2.1.0 packages include Python and the v1.3 YOLO weights.
 
-使用 Python 3.11、Tk 和 Git LFS。已在 macOS 的 Anaconda 环境 `yolov12` 测试。进入仓库根目录后运行以下命令。
+## Download and install
+
+| Platform | Direct download | Open the app |
+| --- | --- | --- |
+| macOS · Apple Silicon (M series) | [Mac ZIP · 213 MiB](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-macOS-arm64.zip) | Unzip, drag `zebrAI_fish.app` into Applications and double-click it. |
+| Windows · x64 | [Windows ZIP · 286 MiB](https://github.com/Tsutayaaa/zebrAI_fish/releases/download/v2.1.0/zebrAI_fish-2.1.0-Windows-x64.zip) | Choose **Extract All** and open `zebrAI_fish.exe`. Keep the `_internal` folder beside it. |
+
+The Mac package requires Apple Silicon. The Windows build uses the CPU and needs no CUDA installation. The app opens in **English**. Select **Chinese** in the upper-right menu to switch languages.
+
+The first launch may take a moment. macOS may show a warning because the app has an ad hoc signature and lacks Apple notarization. The Windows build has no Authenticode signature. Check the [v2.1.0 release and SHA-256 files](https://github.com/Tsutayaaa/zebrAI_fish/releases/tag/v2.1.0) if you need to verify a download.
+
+## What you can do
+
+- **Track one fish per tank.** Analyze an existing recording or capture a camera feed. Save the original camera video and an annotated replay independently.
+- **Calibrate in millimeters.** Choose a rectangle or a trapezoid with a left or right sloping wall for the novel tank test (NTT).
+- **Measure movement and behavior.** Calculate swimming distance, speed, upper-zone occupancy (Top) and freezing (Freeze). Review the start and end of each qualifying event.
+- **Inspect the evidence.** Compare the trajectory and heatmap with the replay. Use the CSV to locate tracking gaps and the JSON files to check settings and totals.
+
+## How to use
+
+### 1. Choose the recording
+
+On **Main Interface**, choose **Video File → Browse** or **Camera** and a device number (start with `0`). Leave **YOLO weights** at the bundled model for your first run. Choose **Rectangle** or **Trapezoid(NTT)** to match the tank.
+
+<img src="docs/images/desktop-en.png" alt="English main window with an example NTT video, Control group and preview recording enabled" width="760">
+
+*Example setup for a recorded NTT session. The file paths are illustrative. Preview recording is optional.*
+
+### 2. Set the scale and output
+
+In **Tank Settings**, enter the dimensions of the area you will mark. The defaults are 200 × 200 mm for a rectangle and 270 mm top width, 220 mm bottom width and 145 mm height for a trapezoid. A wrong dimension changes the reported speed and distance.
+
+Back on **Main Interface**, check these settings before starting.
+
+| Setting | What to choose |
+| --- | --- |
+| **Output Path** | The desktop app saves to `~/zebrAI_fish/results` on Mac or `%USERPROFILE%\zebrAI_fish\results` on Windows by default. |
+| **Group Name** and **Number** | `Control` and `1` give `Control_001`. Check **Export Preview** for the folder. The app advances to the next free number if needed. |
+| **Frame stride** | `1` processes every frame. `2` samples frames 0, 2, 4 and so on. Keep this consistent across recordings you plan to compare. |
+| **Set Record Time** | The default **5-minute limit also applies to files**. Clear it to analyze an entire video. |
+| **Options & Output** | Enable the metrics and plots you need. Select **Save Preview Video** for an annotated MP4. **Save raw camera video** applies only to cameras. |
+
+### 3. Calibrate on the first frame
+
+1. Click **Start Tracking**. Click the four corners of the tank in any order. Drag a point to adjust it or use **Reset**, then press **Enter**.
+2. For a trapezoid, press **L** or **R** for the slanted wall as seen in the image.
+3. With **Calculate Top Time** enabled, drag the red line on the corrected view to set the lower edge of the upper zone. It starts halfway down. Press **Enter** to begin.
+
+Press **Esc** during calibration to cancel without starting a run. Camera recording begins after a short warm-up.
+
+### 4. Review the track and save
+
+Use **Preview Settings** to show the heatmap or recent trajectory. Check that the track follows the fish through turns and near the walls. If you see reflections being tracked, review those frames before using the results.
+
+Let the run finish, click **Stop Tracking**, or press **q** or **Esc** in the preview to save a partial run. Wait for export to finish before closing the app. Check **Log** for messages.
+
+## Reading your results
+
+Open `summary.json` first. Compare `observed_s` with the recording duration. It counts time between consecutive valid positions. If coverage is low, inspect `tracks.csv` and the replay before interpreting the totals.
+
+### Why does the timeline show only one Top event?
+
+In this **20-second synthetic example**, the fish spends 1 second above the line on its first visit and 7 seconds on its second. Both visits contribute to **8 seconds of Top time**. Only the longer visit reaches the default 1.5-second threshold, so the orange row shows **one event**. The second blue bar overlaps it because a fish can freeze in the upper zone.
+
+![Example timeline showing one Top event and two Freeze events totaling 5.2 seconds](docs/images/timeline_chart.png)
+
+### Files in a run folder
+
+| File | What to look for |
+| --- | --- |
+| `summary.json` | Distance, mean speed, Top and Freeze durations, event counts, time ranges, tracking status counts and `observed_s`. |
+| `tracks.csv` | One row per sampled frame with the original frame number, timestamp, status, candidate count, position, box size, confidence, movement and behavior labels. Blank measurements are unavailable. |
+| `run.json` | Run status, app version, settings, original corners, transform, zone boundary, frame rate and model SHA-256. |
+| `capture.csv` | Camera timestamps. `stride` marks intentional skips and `dropped` marks frames lost to processing backlog. |
+| `track_last_frame.png` and `heatmap_last_frame.png` | Track segments and detection counts overlaid on the last frame. Heatmap intensity counts observations and depends on sampling rate. |
+| `speed_plot.png` and `timeline_chart.png` | Speed over time and qualifying behavior events. |
+| `Control_001.mp4` and `Control_001_raw.mp4` | Optional annotated replay and original camera video for this example. |
+| `*_behavior_data.npy` and `*_heatmap_data.npy` | NumPy data for downstream analysis. Only enable `allow_pickle` for trusted files. |
+
+For group summaries and combined heatmaps, see [Findex](https://github.com/Tsutayaaa/Findex).
+
+<details>
+<summary><strong>How the measurements are calculated</strong></summary>
+
+- **Position.** YOLO supplies bounding boxes. The tracker follows one center inside the tank, using confidence and proximity to the previous center when several candidates appear. It cannot maintain separate identities for multiple fish.
+- **Scale.** The default transform uses 5 × 0.6 = 3 pixels/mm. The measurements describe motion in a calibrated 2D plane. Tank dimensions, corner placement and depth can affect the estimates.
+- **Distance and speed.** `total_displacement_mm` sums valid steps along the path. `speed_mm_s` averages up to five recent intervals. Confirmed Freeze intervals are set to zero in this series. `avg_speed_mm_s` is its arithmetic mean. Check `raw_speed_mm_s` for the original values.
+- **Top.** The end position determines whether an interval is above the line. `top_time` includes short visits. `top_times` and `top_frequency` include visits lasting at least 1.5 seconds by default.
+- **Freeze.** The default window covers up to five intervals. Mean speed, mean step length and the larger of the mean absolute width and height changes use scales of 10 mm/s, 2 mm and 5 mm. Each component scores `max(0, 1 − value / scale)`. Their weights are 40%, 40% and 20%. The combined score must stay strictly above 0.8 for at least 1.5 seconds. This score is independent of YOLO confidence. Adjust thresholds in **Freeze/Top Detection**.
+- **Gaps.** `missing`, `outside`, `dropped` and `jump` interrupt the track and reset event windows. Distance never bridges a gap. The jump cutoff of 1,000 mm/s is a software quality check without biological validation.
+- **Timing.** Files use video timestamps, advancing by one frame at the original FPS when timestamps are missing or fail to increase. Cameras use a monotonic clock. For variable timing, use the CSV timestamps because exported MP4s have a fixed frame rate.
+
+Version 2 changed calibration, timing, gap handling and Freeze confirmation. Reanalyze older videos with matching settings before pooling results across versions. See the [validation notes](VALIDATION.md).
+
+</details>
+
+## Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| A long file stops after five minutes | Clear **Set Record Time** before starting. |
+| Camera preview is unavailable | Check camera permission, close other camera apps and try another device number. |
+| Windows cannot find a dependency | Extract the whole ZIP again and keep the executable with `_internal`. |
+| The heatmap has unexpected bright spots | Check the annotated video for reflections and inspect `candidates`, `confidence` and `status` in `tracks.csv`. |
+| Speed looks implausible | Verify the measured dimensions, corners, slanted wall and timestamps. Check `raw_speed_mm_s` for jumps. |
+
+## For developers
+
+Use English by default for edits, commits, pull requests and release notes. Keep the [Chinese guide](docs/README.zh-CN.md) in sync when the workflow changes.
+
+### Run from source
+
+Use Python 3.11 with Tk and Git LFS. From the repository root in an activated environment, run
 
 ```bash
-conda activate yolov12
+git lfs pull --include="zebrafish_AI_v1.3.pt"
+python -m pip install -r requirements.txt
 python -m zebrai
 ```
 
-新环境在启动前执行 `python -m pip install -r requirements.txt` 和 `git lfs pull --include="zebrafish_AI_v1.3.pt"`。权重应为 5,492,435 字节。仅加载可信来源的模型。PyCharm 运行配置请选择模块名 `zebrai`，工作目录选仓库根目录。2.1 已移除根目录旧启动脚本。
+The v1.3 weights should be 5,492,435 bytes. Load only trusted models. In PyCharm, run module `zebrai` from the repository root. Source runs default to `./results`.
 
-1. 右上角可切换中文。选择视频文件或摄像头，检查鱼缸形状及毫米尺寸。组名默认 Control，源码模式默认写入当前工作目录下的 results。相同组名及编号已存在时自动寻找下一空号。
-2. 采样间隔 1 表示每帧，2 表示第 0、2、4…帧。默认上限 5 分钟，取消时长限制可分析整段。保存原视频仅对摄像头生效。
-3. 点击开始后，在首帧上依次点击鱼缸四角，拖动微调，回车确认。梯形按 L 或 R 选择斜边。开启 Top 统计时拖动分界线并回车。相机完成标定后预热 1 秒。
-4. 预览中按 q、Esc 或点击停止可提前结束并保存已有记录。标定时取消不会启动实验。参数在每次启动时独立复制。结果写完后再关闭程序。
-
-## 无界面运行
-
-示例中的 `_DemoTest` 和 `results` 是本地目录，仓库不包含测试视频和运行产物。四角使用原始视频像素，分界线比例自上而下。下例使用 [验证记录](VALIDATION.md) 中估计的 NTT 标定，仅适用于相应样片。
+### Analyze a video without the desktop
 
 ```bash
-python -m zebrai "_DemoTest/video/AP Interaction Test NTT 01.avi" \
-  --corners 139 117 842 117 827 420 237 414 --side left \
-  --division 0.46 --group NTT01 --seconds 0 --preview-video
+python -m zebrai "NTT_01.mp4" --corners 139 117 842 117 827 420 237 414 --side left --division 0.46 --group Control --seconds 0 --preview-video
 ```
 
-省略 `--side` 使用矩形。其他选项见 `python -m zebrai --help`。自定义实验参数可在界面设置，或在 Python 中调用以下接口。
+Replace the file and all four pixel pairs with your own original-frame coordinates. The division is measured from the top as a fraction of tank height. Omit `--side` for a rectangle. `--seconds 0` processes the entire file. See `python -m zebrai --help` for all options.
+
+<details>
+<summary><strong>Python API and tests</strong></summary>
+
+Use the Python API for custom tank dimensions. This example assumes a rectangular tank.
 
 ```python
 from zebrai.config import defaults
@@ -46,45 +158,24 @@ from zebrai.geometry import Calibration
 from zebrai.session import run
 
 cfg = defaults()
-cfg["paths"].update(video_path="_DemoTest/video/FreezeDemo.mp4",
-                    video_output_name="FreezeDemo", output_base_path="results")
+cfg["paths"].update(video_path="example.mp4", video_output_name="Control", output_base_path="results")
 cfg["tank"]["rectangle"].update(real_width_mm=200, real_height_mm=200)
-cal = Calibration([(418,132), (1312,125), (1302,1001), (449,1000)], division=0.51)
+cal = Calibration([(418, 132), (1312, 125), (1302, 1001), (449, 1000)], division=0.51)
 result = run(cfg, cal)
 print(result.folder, result.summary)
 ```
-
-## 输出与判读
-
-| 文件 | 用途 |
-| --- | --- |
-| run.json | 运行状态、版本、配置、原图角点、变换矩阵、有效像素比例、分界线、帧率和模型 SHA-256。无限时长记为 null |
-| tracks.csv | 每个采样帧的原始帧号、时间戳、候选数、目标置信度、中心坐标、框尺寸、区间路程、原始与平滑速度、Freeze 得分和行为标签。空白代表无有效测量 |
-| summary.json | 汇总指标、事件起止时间、状态计数和有连续检测的有效秒数 observed_s |
-| capture.csv | 摄像头每一采集帧的时间戳及处理状态。stride 为计划跳过，dropped 为推理积压 |
-| *_behavior_data.npy、*_heatmap_data.npy | 兼容旧字典字段的数值输出。只对可信文件使用 NumPy 的 allow_pickle |
-| heatmap_last_frame.png、track_last_frame.png | 末帧叠加的检测频次热图和分段轨迹 |
-| speed_plot.png、timeline_chart.png | 有效速度序列、通过时长阈值的 Top 和 Freeze 事件 |
-| 组名_编号.mp4、*_raw.mp4 | 可选的标注视频、摄像头原画面。奇数边长在编码时补一行或一列黑边 |
-
-### 计时、标定与缺失值
-
-- 离线从第 0 帧开始，使用 OpenCV 返回的视频时间戳。遇到缺失或不递增的时间戳，按原 FPS 推进一帧。相机按读帧完成时的单调时钟计时。MP4 使用固定帧率编码，变帧率或相机抖动时以 CSV 为准。
-- 标定平面每毫米像素数为 scale_factor × resize_factor，默认 5 × 0.6 = 3。直接从原始画面做一次透视变换。实际尺寸、角点和鱼在水体中的深度都可能影响二维距离估计。
-- 单鱼模式优先选择缸内目标。多个候选时综合置信度与上一帧的中心距离。missing 为无检测，outside 为没有合格的缸内目标。沿用旧代码 1000 mm/s 的上限数值，将超过该瞬时速度的区间标记为 jump 并断轨。这是工程质控规则，尚未做生物学验证。各类中断均重置窗口，保留原始记录，不跨缺失段计算路程或延续事件。
-- 路程沿用字段 total_displacement_mm，累加有效相邻中心距离。速度序列为最近 5 个有效区间的滑动均值，确认 Freeze 的区间回填为 0。avg_speed_mm_s 为该序列的算术均值。原始速度另存 raw_speed_mm_s。热图累积有效位置次数。
-- 每个区间按终点样本分类。Top 总时间含短访问，只有持续至少 1.5 秒才计入事件列表与次数。Freeze 速度、单步路程、框宽高变化的尺度为 10 mm/s、2 mm、5 mm。各项按 max(0, 1 − 观测值 / 尺度) 评分，权重 0.4、0.4、0.2。得分严格大于 0.8 且持续至少 1.5 秒才累计。末尾事件在达到阈值时即生效。得分与 YOLO 置信度分开存储。
-- 旧版空间换算和计时会影响历史数值，2.0 还调整了缺失处理和冻结确认。比较不同版本前应以相同原视频和标定重算，避免直接合并。
-
-## 工程与测试
-
-[配置](zebrai/config.py)、[标定](zebrai/geometry.py)、[检测](zebrai/detection.py)、[视频与采集](zebrai/video.py)、[行为统计](zebrai/behavior.py)、[导出](zebrai/output.py) 由 [session.run](zebrai/session.py) 组合。桌面端使用 Tk 主线程管理窗口，分析在工作线程运行。摄像头采集单独写盘，最多排队 3 张待推理图像。逐帧数值记录随时长线性增长。
 
 ```bash
 python -m unittest discover -v
 python -m tests.gui_smoke
 python -m scripts.demo_inventory --detect-images
-python -m scripts.check_results results/NTT01_001 results/FreezeDemo_001
+python -m scripts.check_results results/Control_001
 ```
 
-单元测试使用合成视频和模拟相机，无需模型。窗口测试需要图形桌面、v1.3 权重及 NTT 01 和 FreezeDemo。清单脚本只读检查本地素材，校验脚本从 CSV 独立重算指标并比对 JSON。数据、图片和结果目录默认不纳入 Git。
+Unit tests use synthetic videos and mock cameras. The GUI smoke test requires a desktop, weights and local NTT 01 and FreezeDemo recordings. The inventory reads local test media. The results checker recomputes metrics from the CSV and compares them with the JSON summary. Test recordings are excluded from the repository.
+
+[Session](zebrai/session.py) connects [configuration](zebrai/config.py), [calibration](zebrai/geometry.py), [detection](zebrai/detection.py), [video capture](zebrai/video.py), [behavior](zebrai/behavior.py) and [export](zebrai/output.py).
+
+</details>
+
+[Build desktop packages](PACKAGING.md) · [Changelog](CHANGELOG.md) · [Validation](VALIDATION.md) · [Report an issue](https://github.com/Tsutayaaa/zebrAI_fish/issues)
