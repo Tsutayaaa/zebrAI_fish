@@ -1,10 +1,18 @@
-# zebrAI_fish 2.0.0
+# zebrAI_fish 2.1.0
 
-[版本变更](CHANGELOG.md) · [本地验证记录](VALIDATION.md)
+[打包与分发](PACKAGING.md) · [版本变更](CHANGELOG.md) · [本地验证记录](VALIDATION.md)
 
 单鱼视频与摄像头追踪，支持矩形鱼缸、左右梯形 NTT 鱼缸、上下区停留、Freeze、游泳速度、累计路程、热图、轨迹、时间轴及录像。沿用 v1.3 检测权重与 1.1.0 的行为参数。
 
-## 快速启动
+## 使用桌面版
+
+下载对应平台的 ZIP 并完整解压。程序包含 Python 运行时及 v1.3 模型，首次启动可能需要一些时间。
+
+- macOS Apple Silicon 打开 `zebrAI_fish.app`。首次使用摄像头时允许访问。
+- Windows x64 打开 `zebrAI_fish` 文件夹中的 `zebrAI_fish.exe`，保留旁边的 `_internal` 目录。
+- 桌面版默认输出目录为用户主目录下的 `zebrAI_fish/results`。可在主界面修改。
+
+## 从源码启动
 
 使用 Python 3.11、Tk 和 Git LFS。已在 macOS 的 Anaconda 环境 `yolov12` 测试。进入仓库根目录后运行以下命令。
 
@@ -13,9 +21,9 @@ conda activate yolov12
 python -m zebrai
 ```
 
-新环境在启动前执行 `python -m pip install -r requirements.txt` 和 `git lfs pull --include="zebrafish_AI_v1.3.pt"`。权重应为 5,492,435 字节。仅加载可信来源的模型。PyCharm 直接运行 [zebrAI_fish_2.0.py](zebrAI_fish_2.0.py) 即可。旧脚本名仍可启动 2.0，原 1.1.0 代码留在 Git 提交 `63fb5ac`。内部类接口已重构。
+新环境在启动前执行 `python -m pip install -r requirements.txt` 和 `git lfs pull --include="zebrafish_AI_v1.3.pt"`。权重应为 5,492,435 字节。仅加载可信来源的模型。PyCharm 运行配置请选择模块名 `zebrai`，工作目录选仓库根目录。2.1 已移除根目录旧启动脚本。
 
-1. 右上角可切换中文。选择视频文件或摄像头，检查鱼缸形状及毫米尺寸。组名默认 Control，输出目录默认当前工作目录下的 results。相同组名及编号已存在时自动寻找下一空号。
+1. 右上角可切换中文。选择视频文件或摄像头，检查鱼缸形状及毫米尺寸。组名默认 Control，源码模式默认写入当前工作目录下的 results。相同组名及编号已存在时自动寻找下一空号。
 2. 采样间隔 1 表示每帧，2 表示第 0、2、4…帧。默认上限 5 分钟，取消时长限制可分析整段。保存原视频仅对摄像头生效。
 3. 点击开始后，在首帧上依次点击鱼缸四角，拖动微调，回车确认。梯形按 L 或 R 选择斜边。开启 Top 统计时拖动分界线并回车。相机完成标定后预热 1 秒。
 4. 预览中按 q、Esc 或点击停止可提前结束并保存已有记录。标定时取消不会启动实验。参数在每次启动时独立复制。结果写完后再关闭程序。
