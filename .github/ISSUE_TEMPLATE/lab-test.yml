@@ -1,0 +1,80 @@
+name: Lab test results / 实验室测试反馈
+description: Share a successful, partial or failed test. / 欢迎提交成功、部分成功或失败的测试结果。
+title: "[Lab test] "
+labels: ["lab-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public issue.** English and Chinese are welcome. Text alone is enough. Remove names, paths, sample IDs and unpublished data. Do not upload raw videos, full logs, `run.json` or result folders.
+
+        **内容公开可见。** 可用中文或英文，仅文字即可。请去除姓名、路径、样本编号和未公开数据。请勿上传原视频、完整日志、`run.json` 或整个结果目录。
+
+        Use one report per setup. If you already filed a [bug](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml), link its number. / 每种测试配置提交一份，已报故障可引用 Issue 编号。
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit / 软件版本或提交号
+      description: Check the window title, ZIP name or source revision. / 见窗口标题、压缩包文件名或源码提交号。
+      placeholder: "2.1.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and build / 系统版本与运行方式
+      description: For a source run, include Python and Ultralytics versions if known. / 源码运行请尽量注明 Python 和 Ultralytics 版本。
+      placeholder: "Windows 11 x64, desktop ZIP / macOS 15, M2, source"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Input / 输入来源
+      options:
+        - Video file / 视频文件
+        - Live camera / 实时摄像头
+        - Both / 两者均有
+        - Before input selection / 尚未选择输入
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome / 测试结果
+      options:
+        - Passed / 正常完成
+        - Completed with issues / 完成但存在异常
+        - Failed or stopped unexpectedly / 失败或意外中断
+        - Inconclusive / 暂无法判断
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup and duration / 测试配置及时长
+      description: Include tank shape and size (mm), video or camera resolution and FPS, duration, frame stride and changed defaults. Use unknown if needed. / 请填写缸型和尺寸（毫米）、分辨率、帧率、时长、采样间隔及改动的设置。不清楚可写未知。
+      placeholder: "NTT, 270/220 × 145 mm, 1080p 30 FPS, 10 min, stride 1, time limit off"
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What you checked and observed / 检查内容与观察结果
+      description: What worked? Did you compare the track or events with the video? Note any gaps, reflections or export problems and when they occurred. / 哪些功能正常？是否对照录像复核轨迹或事件？有无断轨、反光误检或导出异常？请注明时间点。
+      placeholder: "3/3 runs completed. Checked 00:20–00:40 manually. One missed turn at 00:32. All exports opened."
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Selected measurements (optional) / 关键指标（选填）
+      description: Copy only approved counts from summary.json. For live capture, note dropped frames from capture.csv if available. / 仅摘录可公开的汇总值。摄像头测试可补充 capture.csv 中的 dropped 帧数。
+      placeholder: "samples=600, observed_s=59.9, status_counts={detected: 600}, dropped=0"
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public report / 公开提交
+      options:
+        - label: I reviewed the text and any attachments and have permission to share them publicly. / 我已检查内容及附件，并确认有权公开分享。
+          required: true
