@@ -8,6 +8,7 @@ from threading import Event, Thread, BoundedSemaphore
 from time import perf_counter
 import cv2
 from .config import local_file
+from .messages import Message
 
 
 @contextmanager
@@ -17,15 +18,15 @@ def source(cfg):
     cap = cv2.VideoCapture(name)
     try:
         if not cap.isOpened():
-            raise OSError(f"Cannot open / 无法打开 {name}")
+            raise OSError(Message(f"Cannot open {name}", f"无法打开 {name}"))
         fps = cap.get(cv2.CAP_PROP_FPS)
         if not isfinite(fps) or fps <= 0:
             if not p["use_camera"]:
-                raise ValueError("Invalid video FPS / 视频帧率无效")
+                raise ValueError(Message("Invalid video frame rate.", "视频帧率无效。"))
             fps = 30.0
         ok, first = cap.read()
         if not ok:
-            raise OSError("Cannot read first frame / 无法读取首帧")
+            raise OSError(Message("Cannot read the first frame.", "无法读取首帧。"))
         yield cap, first, fps
     finally:
         cap.release()
@@ -51,7 +52,12 @@ def file_frames(cap, first, fps, rec, stop):
         if not ok:
             expected = cap.get(cv2.CAP_PROP_FRAME_COUNT)
             if isfinite(expected) and expected > index + 1:
-                raise OSError(f"Video ended early / 视频提前中断 ({index+1}/{int(expected)})")
+                raise OSError(
+                    Message(
+                        f"Video ended early ({index+1}/{int(expected)})",
+                        f"视频提前中断 ({index+1}/{int(expected)})",
+                    )
+                )
             break
         index += 1
 
@@ -71,7 +77,9 @@ class Movie:
                 str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), self.fps, frame.shape[1::-1]
             )
             if not self.writer.isOpened():
-                raise OSError(f"Cannot write video {self.path}")
+                raise OSError(
+                    Message(f"Cannot write video {self.path}", f"无法写入视频 {self.path}")
+                )
         self.writer.write(frame)
 
     def close(self):
@@ -100,7 +108,7 @@ def camera_frames(cap, fps, rec, stop, folder):
                     ok, frame = cap.read()
                     now = perf_counter()
                     if not ok:
-                        raise OSError("Camera disconnected / 摄像头断开")
+                        raise OSError(Message("Camera disconnected.", "摄像头断开。"))
                     if now - warmup < 1:
                         continue
                     if start is None:

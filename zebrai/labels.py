@@ -134,7 +134,7 @@ LANGUAGES = {
     },
 }
 
-# 参数解释保持原有注释，不影响实时检测与计时
+# Display hints only. The analysis settings live in config.py.
 PARAM_INFO = {
     "scale_factor": {
         "English": "Pixels per millimeter for scaling physical measurements.",
@@ -235,8 +235,8 @@ PARAM_INFO = {
         "Chinese": "仅限制实时窗口刷新频率。",
     },
     "skip_frames": {
-        "English": "Number of frames to skip between processing (1 = no skip).",
-        "Chinese": "处理之间跳过的帧数（1=不跳过）。",
+        "English": "Process every nth frame (1 = every frame).",
+        "Chinese": "每隔 n 帧采样一次（1 表示逐帧处理）。",
     },
     "calculate_total_displacement": {
         "English": "Record the total displacement of the tracked object (mm).",
@@ -253,6 +253,8 @@ LANGUAGES["English"].update(
     add_filename_to_image="Add source name to images",
     ready="Ready",
     stopping="Stopping…",
+    stopped="Stopped",
+    all_files="All files",
     done="Finished",
     cancelled="Cancelled",
     no_fish="No valid detections",
@@ -265,6 +267,8 @@ LANGUAGES["Chinese"].update(
     add_filename_to_image="图片标注来源文件名",
     ready="就绪",
     stopping="正在停止…",
+    stopped="已停止",
+    all_files="所有文件",
     done="已完成",
     cancelled="已取消",
     no_fish="未检测到有效目标",

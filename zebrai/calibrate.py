@@ -6,6 +6,7 @@ from PIL import Image, ImageTk
 import cv2
 from . import __version__
 from .geometry import Calibration, Tank, ordered
+from .messages import display_text
 
 
 def photo(frame, scale=1):
@@ -155,7 +156,7 @@ class Calibrate:
         try:
             tank = Tank(self.cfg, cal, self.frame.shape)
         except ValueError as exc:
-            messagebox.showwarning("zebrAI_fish", str(exc), parent=self.win)
+            messagebox.showwarning("zebrAI_fish", display_text(exc, self.zh), parent=self.win)
             return
         if self.trap and self.stage == "corners":
             self.stage = "side"

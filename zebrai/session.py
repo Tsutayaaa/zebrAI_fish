@@ -14,6 +14,7 @@ from .behavior import Behavior
 from .config import local_file, validate
 from .detection import Detector, select
 from .geometry import Tank
+from .messages import Message
 from .output import reserve, export, preview, write_json
 from .video import camera_frames, file_frames, source, Movie
 
@@ -37,7 +38,7 @@ def run(config, calibration, *, number=1, stop=None, display=None, notify=print,
     camera = paths["use_camera"]
     digest = None
     if detector is None:
-        notify("Loading YOLO / 加载模型")
+        notify(Message("Loading YOLO", "加载模型"))
         detector = Detector(paths["model_path"])
         with detector.path.open("rb") as weights:
             digest = file_digest(weights, "sha256").hexdigest()
@@ -86,7 +87,12 @@ def run(config, calibration, *, number=1, stop=None, display=None, notify=print,
             with closing(frames):
                 for index, t, raw in frames:
                     if monotonic() >= next_report:
-                        notify(f"{folder.name} · {t:.1f} s · frame {index}")
+                        notify(
+                            Message(
+                                f"{folder.name} · {t:.1f} s · frame {index}",
+                                f"{folder.name} · {t:.1f} 秒 · 第 {index} 帧",
+                            )
+                        )
                         next_report = monotonic() + 10
                     if raw is None:
                         row = state.add(index, t, None, 0, "dropped")
@@ -118,7 +124,7 @@ def run(config, calibration, *, number=1, stop=None, display=None, notify=print,
         finally:
             movie.close()
     try:
-        notify("Saving results / 正在保存结果")
+        notify(Message("Saving results", "正在保存结果"))
         summary = export(folder, cfg, state, last, heat)
         if error:
             raise error

@@ -6,6 +6,7 @@ from hashlib import file_digest
 from pathlib import Path
 import re
 import sys
+from .messages import Message
 
 MODEL_NAME = "zebrafish_AI_v1.3.pt"
 MODEL_SHA256 = "9e8fc40be97addb969910264e4ef4859c745033396afd499d696822955b4eeaa"
@@ -94,7 +95,7 @@ def local_file(name, model=False):
     if model and path == Path(MODEL_NAME):
         path = model_file()
     if not path.is_file():
-        raise FileNotFoundError(f"File not found / 文件不存在 → {path}")
+        raise FileNotFoundError(Message(f"File not found → {path}", f"文件不存在 → {path}"))
     with path.open("rb") as f:
         if f.read(42).startswith(b"version https://git-lfs.github.com/spec"):
             # A user may select a pointer from _DemoTest. Only use a local
@@ -108,7 +109,10 @@ def local_file(name, model=False):
                 if f"oid sha256:{oid}".encode() in pointer.splitlines():
                     return restored
             raise ValueError(
-                f"{path.name} 是 Git LFS 指针，请获取原文件 / Git LFS pointer, original required"
+                Message(
+                    f"Download the original file for Git LFS pointer {path.name}.",
+                    f"{path.name} 是 Git LFS 指针，请获取原文件。",
+                )
             )
     return path.resolve()
 
@@ -133,7 +137,12 @@ def validate(cfg):
         or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
         or name.endswith((".", " "))
     ):
-        raise ValueError("Invalid group name / 组名不能包含路径或特殊字符")
+        raise ValueError(
+            Message(
+                "Enter a group name without paths or special characters.",
+                "请输入组名，不能包含路径或特殊字符。",
+            )
+        )
     if t["tank_shape"] not in ("rectangle", "trapezoid"):
         raise ValueError("tank_shape")
     if not p["use_camera"]:
@@ -165,18 +174,31 @@ def validate(cfg):
         if type(v) is not int or v < (0 if k == "camera_index" else 1):
             raise ValueError(k)
     if not 0 < im["resize_factor"] <= 1:
-        raise ValueError("resize_factor (0, 1]")
+        raise ValueError(
+            Message("Resize factor must be in (0, 1].", "分辨率缩放因子须在 (0, 1] 范围内。")
+        )
     if not rec["max_record_time"] > 0:
-        raise ValueError("max_record_time > 0")
+        raise ValueError(Message("Recording time must be positive.", "录制时长须大于零。"))
     for k in ("heatmap_alpha", "frame_alpha", "freeze_confidence_threshold"):
         if not 0 <= (fr if k in fr else im)[k] <= 1:
             raise ValueError(k)
     kernel = im["heatmap_kernel_size"]
     if len(kernel) != 2 or any(type(n) is not int or n <= 0 or n % 2 == 0 for n in kernel):
-        raise ValueError("Heatmap kernel / 热图核需两个正奇数，例如 61,61")
+        raise ValueError(
+            Message(
+                "Enter two positive odd numbers for the heatmap kernel, e.g. 61,61.",
+                "热图核需两个正奇数，例如 61,61。",
+            )
+        )
     trap = t["trapezoid"]
     if t["tank_shape"] == "trapezoid" and trap["real_width_bottom_mm"] > trap["real_width_top_mm"]:
-        raise ValueError("Top width must be ≥ bottom width / 上底须不小于下底")
+        raise ValueError(
+            Message("Top width must be at least the bottom width.", "上底须不小于下底。")
+        )
     for n in t[t["tank_shape"]].values():
         if not 2 <= n * t["scale_factor"] * im["resize_factor"] <= 8192:
-            raise ValueError("Check tank dimensions / 请检查鱼缸尺寸与缩放倍率")
+            raise ValueError(
+                Message(
+                    "Check the tank dimensions and scale factors.", "请检查鱼缸尺寸与缩放倍率。"
+                )
+            )

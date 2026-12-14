@@ -11,6 +11,7 @@ from .config import default_output, defaults, validate
 from .labels import LANGUAGES, PARAM_INFO
 from .calibrate import Calibrate, photo
 from .session import run
+from .messages import display_text
 
 
 class Desktop:
@@ -218,7 +219,10 @@ class Desktop:
             types = (
                 [("YOLO", "*.pt")]
                 if k == "model_path"
-                else [("Video", "*.mp4 *.avi *.mov *.mkv"), ("All", "*")]
+                else [
+                    (self.text["video_file"], "*.mp4 *.avi *.mov *.mkv"),
+                    (self.text["all_files"], "*"),
+                ]
             )
             path = filedialog.askopenfilename(filetypes=types)
         if path:
@@ -263,6 +267,8 @@ class Desktop:
                 dest[path[-1]] = tuple(map(int, v.split(","))) if dtype is tuple else dtype(v)
             except ValueError:
                 raise ValueError(self.text["error_invalid"].format(self.text[k])) from None
+        if not cfg["paths"]["use_camera"] and not cfg["paths"]["video_path"]:
+            raise ValueError(self.text["error_missing"])
         validate(cfg)
         if int(self.value("number")) < 1:
             raise ValueError(self.text["sequence_number"])
@@ -274,7 +280,7 @@ class Desktop:
         try:
             cfg = self.settings()
         except (ValueError, OSError) as exc:
-            messagebox.showerror("zebrAI_fish", str(exc), parent=self.root)
+            messagebox.showerror("zebrAI_fish", display_text(exc, self.zh), parent=self.root)
             return
         self.stop.clear()
         self.running = True
@@ -315,7 +321,7 @@ class Desktop:
             )
             self.events.put(("done", result))
         except Exception as exc:
-            self.events.put(("error", (str(exc), traceback.format_exc())))
+            self.events.put(("error", (display_text(exc, self.zh), traceback.format_exc())))
 
     def append_log(self, line):
         self.log.config(state="normal")
@@ -383,7 +389,7 @@ class Desktop:
             count = value.summary["status_counts"].get("detected", 0)
             label = self.text["done"] if count else self.text["no_fish"]
             if value.status == "stopped":
-                label = "已停止" if self.zh else "Stopped"
+                label = self.text["stopped"]
             self.report(f'{label} · {count}/{value.summary["samples"]} · {value.folder}')
         else:
             self.report(self.text["cancelled"])
@@ -392,7 +398,7 @@ class Desktop:
         while not self.events.empty():
             kind, value = self.events.get_nowait()
             if kind == "log":
-                self.report(value)
+                self.report(display_text(value, self.zh))
             elif kind == "calibrate":
                 frame, response = value
                 if not self.stop.is_set():

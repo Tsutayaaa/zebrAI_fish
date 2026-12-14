@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import cv2
 import numpy as np
+from .messages import Message
 
 
 @dataclass(frozen=True)
@@ -15,11 +16,11 @@ class Calibration:
 def ordered(points):
     pts = np.asarray(points, np.float32)
     if pts.shape != (4, 2) or not np.isfinite(pts).all():
-        raise ValueError("Select four corners / 请选择四个角点")
+        raise ValueError(Message("Select four corners.", "请选择四个角点。"))
     top, bottom = np.split(pts[np.argsort(pts[:, 1])], 2)
     result = np.vstack((top[np.argsort(top[:, 0])], bottom[np.argsort(-bottom[:, 0])]))
     if not cv2.isContourConvex(result) or cv2.contourArea(result) < 4:
-        raise ValueError("Invalid tank corners / 请检查四角位置")
+        raise ValueError(Message("Check the tank corners.", "请检查四角位置。"))
     return result
 
 
@@ -27,9 +28,11 @@ class Tank:
     def __init__(self, cfg, cal, shape):
         src = ordered(cal.corners)
         if np.any(src < 0) or np.any(src >= [shape[1], shape[0]]):
-            raise ValueError("Corner outside source / 角点超出图像")
+            raise ValueError(Message("A corner is outside the image.", "角点超出图像。"))
         if not 0 <= cal.division <= 1 or cal.side not in ("left", "right"):
-            raise ValueError("Invalid division or side")
+            raise ValueError(
+                Message("Check the division line and slanted side.", "请检查分界线和斜边方向。")
+            )
         t = cfg["tank"]
         self.ppm = t["scale_factor"] * cfg["image_processing"]["resize_factor"]
         self.trap = t["tank_shape"] == "trapezoid"
