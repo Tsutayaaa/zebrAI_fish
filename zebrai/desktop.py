@@ -7,7 +7,7 @@ import traceback
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from . import __version__
-from .config import defaults, validate
+from .config import default_output, defaults, validate
 from .labels import LANGUAGES, PARAM_INFO
 from .calibrate import Calibrate, photo
 from .session import run
@@ -99,7 +99,7 @@ class Desktop:
             1,
         ):
             ttk.Label(main, text=txt[label]).grid(row=i, column=0, sticky="w")
-            v = self.var(k, cfg["paths"][k] or ("results" if i == 3 else ""))
+            v = self.var(k, cfg["paths"][k])
             entry = ttk.Entry(main, textvariable=v, width=52)
             entry.grid(row=i, column=1, sticky="ew", padx=6, pady=3)
             button = ttk.Button(main, text=txt["browse"], command=lambda key=k: self.browse(key))
@@ -204,7 +204,7 @@ class Desktop:
     def destination(self, *_):
         try:
             n = int(self.value("number"))
-            base = Path(self.value("output_base_path") or "results").expanduser()
+            base = Path(self.value("output_base_path") or default_output()).expanduser()
             while (base / f'{self.value("video_output_name")}_{n:03d}').exists():
                 n += 1
             self.output.set(str(base / f'{self.value("video_output_name")}_{n:03d}'))

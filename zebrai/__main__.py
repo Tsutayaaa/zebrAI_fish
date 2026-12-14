@@ -3,13 +3,16 @@
 import argparse
 import json
 from pathlib import Path
-from .config import defaults
-from .geometry import Calibration
-from .session import run
+from zebrai import __version__
+from zebrai.config import default_output, defaults
 
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m zebrai")
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument(
+        "--self-test", type=Path, metavar="REPORT", help="Test desktop, model and exports"
+    )
     parser.add_argument("video", nargs="?")
     parser.add_argument("--corners", type=float, nargs=8, metavar="PX")
     parser.add_argument(
@@ -18,7 +21,7 @@ def main():
         help="NTT slanted side, defaults to rectangle if omitted",
     )
     parser.add_argument("--division", type=float, default=0.5)
-    parser.add_argument("--output", default="results")
+    parser.add_argument("--output", default=str(default_output()))
     parser.add_argument("--group", default="Control")
     parser.add_argument("--number", type=int, default=1)
     parser.add_argument("--model")
@@ -26,13 +29,20 @@ def main():
     parser.add_argument("--stride", type=int, default=1)
     parser.add_argument("--preview-video", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        from zebrai.diagnostics import self_test
+
+        return self_test(args.self_test)
     if not args.video:
-        from .desktop import launch
+        from zebrai.desktop import launch
 
         launch()
         return
     if not args.corners:
         parser.error("Provide --corners in original pixels")
+    from zebrai.geometry import Calibration
+    from zebrai.session import run
+
     cfg = defaults()
     cfg["paths"].update(
         video_path=str(Path(args.video).resolve()),
@@ -56,4 +66,16 @@ def main():
 
 
 if __name__ == "__main__":
+    import multiprocessing
+    import os
+    import sys
+
+    multiprocessing.freeze_support()
+    if getattr(sys, "frozen", False):
+        os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", MPLBACKEND="Agg")
+        # Windows GUI executables have no attached console.
+        if sys.stdout is None:
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")
+        if sys.stderr is None:
+            sys.stderr = sys.stdout
     main()

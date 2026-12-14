@@ -1,4 +1,4 @@
-"""Version 1.1 parameter set, copied for each experiment."""
+"""Experiment defaults and validation for source and bundled runs."""
 
 from copy import deepcopy
 from math import isfinite
@@ -7,10 +7,25 @@ from pathlib import Path
 import re
 import sys
 
+MODEL_NAME = "zebrafish_AI_v1.3.pt"
+MODEL_SHA256 = "9e8fc40be97addb969910264e4ef4859c745033396afd499d696822955b4eeaa"
+
+
+def model_file():
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
+    return root / MODEL_NAME
+
+
+def default_output():
+    if getattr(sys, "frozen", False):
+        return Path.home() / "zebrAI_fish" / "results"
+    return Path("results")
+
+
 CONFIG = {
     "paths": {
         "video_path": "",
-        "model_path": "./zebrafish_AI_v1.3.pt",
+        "model_path": MODEL_NAME,
         "output_base_path": "",
         "video_output_name": "Untitled",
         "use_camera": False,
@@ -69,14 +84,15 @@ CONFIG = {
 
 
 def defaults():
-    return deepcopy(CONFIG)
+    cfg = deepcopy(CONFIG)
+    cfg["paths"].update(model_path=str(model_file()), output_base_path=str(default_output()))
+    return cfg
 
 
 def local_file(name, model=False):
     path = Path(name).expanduser()
-    if model and not path.is_absolute() and not path.is_file():
-        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
-        path = root / path
+    if model and path == Path(MODEL_NAME):
+        path = model_file()
     if not path.is_file():
         raise FileNotFoundError(f"File not found / 文件不存在 → {path}")
     with path.open("rb") as f:
