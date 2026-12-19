@@ -11,7 +11,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![YOLO weights](https://img.shields.io/badge/YOLO_weights-v1.3-00A896)
 
-**English** · [中文说明](docs/README.zh-CN.md) · [Install](#download-and-install) · [How to use](#how-to-use) · [Results](#reading-your-results) · [For developers](#for-developers)
+**English** · [中文说明](docs/README.zh-CN.md) · [Install](#download-and-install) · [How to use](#how-to-use) · [Five-minute timing](#when-do-the-five-minutes-start) · [Results](#reading-your-results) · [For developers](#for-developers)
 
 **[Ask a question, report a bug or suggest a feature](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml)** · [Share a lab test](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml)
 
@@ -63,13 +63,19 @@ Back on **Main Interface**, check these settings before starting.
 | **Set Record Time** | The default **5-minute limit also applies to files**. Clear it to analyze an entire video. |
 | **Options & Output** | Enable the metrics and plots you need. Select **Save Preview Video** for an annotated MP4. **Save raw camera video** applies only to cameras. |
 
+#### When do the five minutes start?
+
+**For a video file, the clock starts at the first frame.** For a live camera, it starts after calibration and about one second of warm-up. Neither mode waits for the first fish detection. Gaps in tracking use up time but do not count as freezing.
+
+If the fish enters at **00:10**, the default analysis stops at **05:00**. That leaves at most **4 min 50 s** after entry. To measure a full five minutes from entry, start recording as the fish enters or trim a copy of the video to **00:10–05:10** before analysis. If the original ends at 05:00, trimming cannot recover the missing ten seconds.
+
 ### 3. Calibrate on the first frame
 
 1. Click **Start Tracking**. Click the four corners of the tank in any order. Drag a point to adjust it or use **Reset**, then press **Enter**.
 2. For a trapezoid, press **L** or **R** for the slanted wall as seen in the image.
 3. With **Calculate Top Time** enabled, drag the red line on the corrected view to set the lower edge of the upper zone. It starts halfway down. Press **Enter** to begin.
 
-Press **Esc** during calibration to cancel without starting a run. Camera recording begins after a short warm-up.
+Press **Esc** during calibration to cancel without starting a run.
 
 ### 4. Review the track and save
 
@@ -79,7 +85,25 @@ Let the run finish, click **Stop Tracking**, or press **q** or **Esc** in the pr
 
 ## Reading your results
 
-Open `summary.json` first. Compare `observed_s` with the recording duration. It counts time between consecutive valid positions. If coverage is low, inspect `tracks.csv` and the replay before interpreting the totals.
+### Where are the totals if Excel shows one row per frame?
+
+Under **Output Path**, open the folder for your run (for example, `Control_001`). **Open `summary.json` in a text editor** such as Notepad or TextEdit for the totals. Excel opens `tracks.csv` as a table of individual samples. Version 2.1.0 does not export an Excel workbook.
+
+For a quick visual check, open **`timeline_chart.png`**. The labels show total seconds and event counts. If the chart or metrics are missing, check **Generate Timeline**, **Calculate Top Time** and **Calculate Freeze Time** under **Options & Output** before running again.
+
+| What you want to know | Field in `summary.json` | How to read it |
+| --- | --- | --- |
+| Time in the upper zone | `top_time` | Total seconds above the line, including short visits. |
+| Visits to the upper zone | `top_frequency`, `top_times` | Count and time ranges of visits lasting at least 1.5 s by default. |
+| Time spent freezing | `freeze_time` | Total seconds in confirmed freezing episodes. |
+| Freezing episodes | `freeze_frequency`, `freeze_times` | Count and time ranges of confirmed episodes. |
+| Swimming distance and speed | `total_displacement_mm`, `avg_speed_mm_s` | Path length in mm and mean speed in mm/s. |
+| Tracking coverage | `observed_s`, `last_sample_s` | Time between consecutive valid positions, summed in seconds, and the final sample timestamp in seconds. |
+| Sample counts | `samples`, `status_counts` | Total samples and counts by tracking status, including missed detections. |
+
+Both `_frequency` fields count events per run. Each pair in `_times` gives the start and end in seconds from the start of analysis. For example, `[12.0, 15.5]` means one event lasting **3.5 s**. If `observed_s` is much shorter than the analysis window, check `tracks.csv` and the replay for gaps.
+
+**Freezing** depends on speed, distance per step and changes in the size of the detection box. By default, the combined score must stay above 0.8 for at least 1.5 s. Adjust both Top and Freeze thresholds in **Freeze/Top Detection**. Version 2.1.0 does not automatically identify **erratic movements**.
 
 ### Why does the timeline show only one Top event?
 
