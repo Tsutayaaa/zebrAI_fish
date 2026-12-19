@@ -36,7 +36,7 @@ The first launch may take a moment. macOS may show a warning because the app has
 
 - **Track one fish per tank.** Analyze an existing recording or capture a camera feed. Save the original camera video and an annotated replay independently.
 - **Calibrate in millimeters.** Choose a rectangle or a trapezoid with a left or right sloping wall for the novel tank test (NTT).
-- **Measure movement and behavior.** Calculate swimming distance, speed, upper-zone occupancy (Top) and freezing (Freeze). Review the start and end of each qualifying event.
+- **Measure movement and behavior.** Calculate swimming distance, speed, upper-zone occupancy (Top) and freezing (Freeze). Review the start and end of each qualifying event. The app does not automatically identify erratic movements.
 - **Inspect the evidence.** Compare the trajectory and heatmap with the replay. Use the CSV to locate tracking gaps and the JSON files to check settings and totals.
 
 ## How to use
@@ -60,7 +60,7 @@ Back on **Main Interface**, check these settings before starting.
 | **Output Path** | The desktop app saves to `~/zebrAI_fish/results` on Mac or `%USERPROFILE%\zebrAI_fish\results` on Windows by default. |
 | **Group Name** and **Number** | `Control` and `1` give `Control_001`. Check **Export Preview** for the folder. The app advances to the next free number if needed. |
 | **Frame stride** | `1` processes every frame. `2` samples frames 0, 2, 4 and so on. Keep this consistent across recordings you plan to compare. |
-| **Set Record Time** | The default **5-minute limit also applies to files**. Clear it to analyze an entire video. |
+| **Set Record Time** | The default **5 minutes** start at the first frame. To time the trial from fish entry, trim any earlier footage before analysis. Clear this option to analyze the whole file. |
 | **Options & Output** | Enable the metrics and plots you need. Select **Save Preview Video** for an annotated MP4. **Save raw camera video** applies only to cameras. |
 
 ### 3. Calibrate on the first frame
@@ -69,7 +69,7 @@ Back on **Main Interface**, check these settings before starting.
 2. For a trapezoid, press **L** or **R** for the slanted wall as seen in the image.
 3. With **Calculate Top Time** enabled, drag the red line on the corrected view to set the lower edge of the upper zone. It starts halfway down. Press **Enter** to begin.
 
-Press **Esc** during calibration to cancel without starting a run. Camera recording begins after a short warm-up.
+Press **Esc** during calibration to cancel without starting a run. After calibration, the camera warms up for about a second, then the timer starts automatically.
 
 ### 4. Review the track and save
 
@@ -79,7 +79,7 @@ Let the run finish, click **Stop Tracking**, or press **q** or **Esc** in the pr
 
 ## Reading your results
 
-Open `summary.json` first. Compare `observed_s` with the recording duration. It counts time between consecutive valid positions. If coverage is low, inspect `tracks.csv` and the replay before interpreting the totals.
+In your run folder (e.g. `Control_001`), open **`summary.json`** in a text editor. For Top and Freeze, `top_time` and `freeze_time` give total seconds, while `top_frequency` and `freeze_frequency` count events. You can also read both totals and counts beside the bars in `timeline_chart.png`.
 
 ### Why does the timeline show only one Top event?
 
@@ -91,8 +91,8 @@ In this **20-second synthetic example**, the fish spends 1 second above the line
 
 | File | What to look for |
 | --- | --- |
-| `summary.json` | Distance, mean speed, Top and Freeze durations, event counts, time ranges, tracking status counts and `observed_s`. |
-| `tracks.csv` | One row per sampled frame with the original frame number, timestamp, status, candidate count, position, box size, confidence, movement and behavior labels. Blank measurements are unavailable. |
+| `summary.json` | Distance, mean speed, behavior totals and tracking coverage. Each pair in `top_times` or `freeze_times` gives the start and end of one event in seconds. |
+| `tracks.csv` | Open in Excel to inspect individual samples. Each row gives the frame number, timestamp, status, candidate count, position, box size, confidence, movement and behavior labels. Blank measurements are unavailable. |
 | `run.json` | Run status, app version, settings, original corners, transform, zone boundary, frame rate and model SHA-256. |
 | `capture.csv` | Camera timestamps. `stride` marks intentional skips and `dropped` marks frames lost to processing backlog. |
 | `track_last_frame.png` and `heatmap_last_frame.png` | Track segments and detection counts overlaid on the last frame. Heatmap intensity counts observations and depends on sampling rate. |
@@ -109,9 +109,9 @@ For group summaries and combined heatmaps, see [Findex](https://github.com/Tsuta
 - **Scale.** The default transform uses 5 × 0.6 = 3 pixels/mm. The measurements describe motion in a calibrated 2D plane. Tank dimensions, corner placement and depth can affect the estimates.
 - **Distance and speed.** `total_displacement_mm` sums valid steps along the path. `speed_mm_s` averages up to five recent intervals. Confirmed Freeze intervals are set to zero in this series. `avg_speed_mm_s` is its arithmetic mean. Check `raw_speed_mm_s` for the original values.
 - **Top.** The end position determines whether an interval is above the line. `top_time` includes short visits. `top_times` and `top_frequency` include visits lasting at least 1.5 seconds by default.
-- **Freeze.** The default window covers up to five intervals. Mean speed, mean step length and the larger of the mean absolute width and height changes use scales of 10 mm/s, 2 mm and 5 mm. Each component scores `max(0, 1 − value / scale)`. Their weights are 40%, 40% and 20%. The combined score must stay strictly above 0.8 for at least 1.5 seconds. This score is independent of YOLO confidence. Adjust thresholds in **Freeze/Top Detection**.
-- **Gaps.** `missing`, `outside`, `dropped` and `jump` interrupt the track and reset event windows. Distance never bridges a gap. The jump cutoff of 1,000 mm/s is a software quality check without biological validation.
-- **Timing.** Files use video timestamps, advancing by one frame at the original FPS when timestamps are missing or fail to increase. Cameras use a monotonic clock. For variable timing, use the CSV timestamps because exported MP4s have a fixed frame rate.
+- **Freeze.** The default window covers up to five intervals. Mean speed, mean step length and the larger of the mean absolute width and height changes use scales of 10 mm/s, 2 mm and 5 mm. Each component scores `max(0, 1 − value / scale)`. Their weights are 40%, 40% and 20%. The combined score must stay strictly above 0.8 for at least 1.5 seconds. This score is independent of YOLO confidence. Adjust both Freeze and Top thresholds in **Freeze/Top Detection**.
+- **Gaps.** `missing`, `outside`, `dropped` and `jump` interrupt the track and reset event windows. Gaps add no distance or freezing time. The jump cutoff of 1,000 mm/s is a software quality check without biological validation.
+- **Timing.** `observed_s` sums the time between consecutive valid positions. If it falls well short of the analysis window, check `tracks.csv` and the replay for gaps. Files use video timestamps, advancing by one frame at the original FPS when timestamps are missing or fail to increase. Cameras use a monotonic clock. For variable timing, use the CSV timestamps because exported MP4s have a fixed frame rate.
 
 Version 2 changed calibration, timing, gap handling and Freeze confirmation. Reanalyze older videos with matching settings before pooling results across versions. See the [validation notes](VALIDATION.md).
 
