@@ -1,92 +1,19 @@
-name: Bug report / 故障报告
-description: Report a crash, incorrect output or tracking problem. / 上报崩溃、输出异常或追踪问题。
-title: "[Bug] "
-labels: ["bug"]
+name: Bug report, question or suggestion / 故障、提问或建议
+description: A sentence in English or Chinese is enough. / 中英文均可，一句话就行。
 body:
   - type: markdown
     attributes:
       value: |
-        **Public issue.** English and Chinese are welcome. Text alone is enough. Remove names, paths, sample IDs and unpublished data. Do not upload raw videos, full logs, `run.json` or result folders.
+        **Public post.** Remove names, file paths, sample IDs and unpublished data. Do not upload videos, full logs, `run.json` or result folders.
 
-        **内容公开可见。** 可用中文或英文，仅文字即可。请去除姓名、路径、样本编号和未公开数据。请勿上传原视频、完整日志、`run.json` 或整个结果目录。
-
-        [Search existing reports](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Abug) before opening one issue per problem. / 请先搜索已有报告，每个独立问题提交一条。
-  - type: input
-    id: version
-    attributes:
-      label: App version or commit / 软件版本或提交号
-      description: Check the window title, ZIP name or source revision. / 见窗口标题、压缩包文件名或源码提交号。
-      placeholder: "2.1.0"
-    validations:
-      required: true
-  - type: input
-    id: system
-    attributes:
-      label: Operating system and build / 系统版本与运行方式
-      description: For a source run, include Python and Ultralytics versions if known. / 源码运行请尽量注明 Python 和 Ultralytics 版本。
-      placeholder: "Windows 11 x64, desktop ZIP / macOS 15, M2, source"
-    validations:
-      required: true
-  - type: dropdown
-    id: source
-    attributes:
-      label: Input / 输入来源
-      options:
-        - Video file / 视频文件
-        - Live camera / 实时摄像头
-        - Both / 两者均有
-        - Before input selection / 尚未选择输入
-    validations:
-      required: true
-  - type: dropdown
-    id: stage
-    attributes:
-      label: Affected step / 出现问题的环节
-      options:
-        - Installation or startup / 安装或启动
-        - Video or camera input / 读取视频或摄像头
-        - Tank calibration / 鱼缸标定
-        - Tracking, missed detections or false positives / 追踪、漏检或误检
-        - Top, Freeze, speed or distance / 行为统计或运动指标
-        - Export, plots or recording / 导出、图表或录像
-        - Interface or other / 界面或其他
-    validations:
-      required: true
+        **内容公开可见。** 请隐去姓名、路径、样本编号和未公开数据。请勿上传视频、完整日志、`run.json` 或结果目录。
   - type: textarea
-    id: steps
+    id: feedback
     attributes:
-      label: Steps to reproduce / 复现步骤
-      description: Include relevant settings and how often it happens. One observation is enough. / 请注明相关设置和发生频率，只遇到一次也可以提交。
+      label: What happened, or what would you like to do? / 遇到了什么问题，或希望实现什么功能？
+      description: If something went wrong, the app version, system or error message can help. All are optional. / 如遇故障，可顺便写上软件版本、操作系统或报错信息，均可省略。
       placeholder: |
-        1. Open a 10-minute MP4 and clear Set Record Time.
-        2. Choose Rectangle, stride 1, then start tracking.
-        3. Stop after 30 seconds. Happened twice in three runs.
+        Could I export the summary to Excel with one row per fish?
+        能否把汇总结果导出到 Excel，每条鱼一行？
     validations:
       required: true
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected result / 预期结果
-      placeholder: "The exported preview should open. / 导出的视频应能正常播放。"
-    validations:
-      required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual result / 实际结果
-      description: Include the exact error or an example time and frame number for a tracking issue. / 请注明报错原文，追踪问题请尽量提供时间点和帧号。
-      placeholder: "The MP4 is empty but tracks.csv is readable. / MP4 为空，但 tracks.csv 可以打开。"
-    validations:
-      required: true
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Redacted evidence (optional) / 脱敏证据（选填）
-      description: Paste a few relevant Log lines or CSV rows, or attach a cropped screenshot. Check overlays and filenames. / 可粘贴几行日志或 CSV，或拖入裁剪后的截图。请检查画面标注和文件名。
-  - type: checkboxes
-    id: public
-    attributes:
-      label: Public report / 公开提交
-      options:
-        - label: I reviewed the text and any attachments and have permission to share them publicly. / 我已检查内容及附件，并确认有权公开分享。
-          required: true

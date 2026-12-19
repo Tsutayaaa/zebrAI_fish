@@ -13,7 +13,7 @@
 
 **English** · [中文说明](docs/README.zh-CN.md) · [Install](#download-and-install) · [How to use](#how-to-use) · [Results](#reading-your-results) · [For developers](#for-developers)
 
-**[Report a bug](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml)** · **[Share a lab test](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml)** · [How to report](#testing-and-bug-reports)
+**[Ask a question, report a bug or suggest a feature](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml)** · [Share a lab test](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml)
 
 **Track a single zebrafish from a video or live camera and measure where it swims, how fast it moves and when it freezes.**
 
@@ -119,22 +119,11 @@ Version 2 changed calibration, timing, gap handling and Freeze confirmation. Rea
 
 ## Testing and bug reports
 
-Real-world testing of v2.1.0 is still limited, especially for extended camera sessions. **Successful runs are useful too.** Reports are voluntary. GitHub Issues and their attachments are public.
+[Open the feedback form](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml), sign in to GitHub and give your issue a short title. **One sentence in English or Chinese is enough.** For example, “Can I start the five-minute timer when the fish enters the tank?”
 
-1. Sign in to GitHub. [Search bug reports](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Abug) and add details to a matching issue, or choose a form below. English and Chinese are welcome.
-2. Give the issue a short title after the prefix. Include the app version (window title or ZIP name), OS version and whether you used the desktop package or source.
-3. Review the text and any attachments, tick the sharing confirmation and select **Create**. Use **Log** in the app for errors. Find results under **Output Path**.
+For a bug, the app version, system or error message can help if you have them. You can also [share a lab test](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml), including a successful run, or [comment on an existing issue](https://github.com/Tsutayaaa/zebrAI_fish/issues).
 
-| Form | What to include |
-| --- | --- |
-| [Report a bug](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=bug.yml) | One problem per issue. List the steps and settings, how often it happened, and expected versus actual results. Include the exact error or an example timestamp and frame number if available. A startup failure needs no output files. |
-| [Share a lab test](https://github.com/Tsutayaaa/zebrAI_fish/issues/new?template=lab-test.yml) | One setup per report. Include the tank dimensions, input, resolution, FPS, duration, stride, outcome and what you checked manually. For example, “Three 10-minute runs completed. Checked 00:20–00:40 against the video. The tracker lost the fish at 00:32 near a reflection.” |
-
-**Text is enough.** If your lab permits it, copy `samples`, `observed_s` and `status_counts` from `summary.json`. For a tracking problem, paste a few relevant `frame_id`, `timestamp_s` and `status` values from `tracks.csv`. For camera issues, check `capture.csv` for `dropped` frames. Counts describe coverage. State separately whether you reviewed the video.
-
-**Before posting**, remove names, sample IDs, file paths and unpublished results. Check screenshot overlays and filenames. Skip attachments if unsure. Never upload raw footage, complete logs, `run.json` or the whole output folder.
-
-[View bug reports](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Abug) · [View lab test reports](https://github.com/Tsutayaaa/zebrAI_fish/issues?q=is%3Aissue+label%3Alab-test)
+**Posts and attachments are public.** Remove names, file paths, sample IDs and unpublished data. Do not upload videos, full logs, `run.json` or result folders.
 
 ## Troubleshooting
 
